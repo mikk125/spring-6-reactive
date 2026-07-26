@@ -5,9 +5,11 @@ import guru.springframework.spring6reactive.domain.Beer;
 import guru.springframework.spring6reactive.models.BeerDTO;
 import guru.springframework.spring6reactive.services.BeerService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.util.UriComponentsBuilder;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
@@ -25,15 +27,16 @@ public class BeerController {
 
     @DeleteMapping(BEER_PATH_ID)
     Mono<ResponseEntity<Void>> deleteById(@PathVariable Integer beerId) {
-        return beerService.deleteById(beerId).thenReturn(ResponseEntity.noContent().build());
+        return beerService.getById(beerId).switchIfEmpty(Mono.error(new ResponseStatusException(HttpStatus.NOT_FOUND)))
+                .map(b -> beerService.deleteById(b.getId()))
+                .thenReturn(ResponseEntity.noContent().build());
     }
 
     @PatchMapping(BEER_PATH_ID)
-    ResponseEntity<Void> updateExistingBeer(@PathVariable Integer beerId,
+    Mono<ResponseEntity<Void>> updateExistingBeer(@PathVariable Integer beerId,
                                                  @Validated @RequestBody BeerDTO beerDTO) {
-        beerService.updateBeer(beerId, beerDTO).subscribe();
-
-        return ResponseEntity.ok().build();
+        return beerService.updateBeer(beerId, beerDTO).switchIfEmpty(Mono.error(new ResponseStatusException(HttpStatus.NOT_FOUND)))
+                .map(s -> ResponseEntity.noContent().build());
     }
 
     @PostMapping(BEER_PATH)
@@ -49,7 +52,7 @@ public class BeerController {
 
     @GetMapping(BEER_PATH_ID)
     Mono<BeerDTO> getBeerById(@PathVariable  Integer beerId) {
-        return beerService.getById(beerId);
+        return beerService.getById(beerId).switchIfEmpty(Mono.error(new ResponseStatusException(HttpStatus.NOT_FOUND)));
     }
 
     @GetMapping(BEER_PATH)
