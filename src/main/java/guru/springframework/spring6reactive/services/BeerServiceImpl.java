@@ -37,16 +37,16 @@ public class BeerServiceImpl implements BeerService {
     @Override
     public Flux<BeerDTO> listBeers() {
         return beerRepository.findAll()
-                .map(beerMapper::beerToBeerDTO);
+                .map(beerMapper::beerToBeerDto);
     }
 
     @Override
     public Mono<BeerDTO> getById(Integer beerId) {
-        return beerRepository.findById(beerId).map(beerMapper::beerToBeerDTO);
+        return beerRepository.findById(beerId).map(beerMapper::beerToBeerDto);
     }
 
     @Override
     public Mono<BeerDTO> saveNewBeer(BeerDTO beerDTO) {
-        return beerRepository.save(beerMapper.beerDTOToBeer(beerDTO)).map(beerMapper::beerToBeerDTO);
+        return beerRepository.save(beerMapper.beerDtoToBeer(beerDTO)).map(beerMapper::beerToBeerDto);
     }
 }
