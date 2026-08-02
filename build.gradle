@@ -16,6 +16,8 @@ java {
 
 ext {
     mapstructVersion = '1.5.2.Final'
+    logbookVersion = '4.0.4'
+    logstashLogbackEncoderVersion = '7.4'
 }
 
 repositories {
@@ -39,6 +41,9 @@ dependencies {
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
     testAnnotationProcessor 'org.projectlombok:lombok'
     implementation 'org.springframework.boot:spring-boot-starter-actuator'
+    implementation "org.zalando:logbook-spring-boot-starter:${logbookVersion}"
+    implementation "org.zalando:logbook-logstash:${logbookVersion}"
+    implementation "net.logstash.logback:logstash-logback-encoder:${logstashLogbackEncoderVersion}"
     annotationProcessor "org.mapstruct:mapstruct-processor:${mapstructVersion}"
     annotationProcessor "org.projectlombok:lombok-mapstruct-binding:0.2.0"
 
